@@ -1,0 +1,54 @@
+% Articles and TeX source licensed under CC BY 4.0.
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=27mm,right=27mm,top=25mm,bottom=26mm,headheight=16pt,headsep=6mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella-regular.otf}[ItalicFont=texgyrepagella-italic.otf,BoldFont=texgyrepagella-bold.otf,BoldItalicFont=texgyrepagella-bolditalic.otf]
+\usepackage{microtype,xcolor,fancyhdr,booktabs}
+\definecolor{ink}{HTML}{182C3E}
+\definecolor{accent}{HTML}{006960}
+\definecolor{muted}{HTML}{516574}
+\usepackage[unicode,colorlinks,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\hypersetup{pdfauthor={Juan Soriano (@juankysoriano), project lead},
+pdfsubject={Erdős Problem 554. Mathematical arguments and formalization by OpenAI Codex.}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}Erdős Problem 554\enspace/\enspace\shortname}
+\fancyhead[R]{\small\color{accent}Juan Soriano\enspace·\enspace Codex}
+\fancyfoot[L]{\footnotesize\color{muted}20 December 2026\quad v1.0.0\quad
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}
+\fancyfoot[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\renewcommand{\baselinestretch}{1.11}
+\setlength{\parskip}{4pt plus 0.6pt minus 0.4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 1pt}
+\renewcommand{\section}[1]{\par\addvspace{10pt}\noindent{\color{accent}\Large\bfseries #1\par}\nobreak\vspace{2pt}\nobreak}
+\newcommand{\subhead}[1]{\par\addvspace{5pt}{\bfseries\color{ink}#1.}\enspace}
+\newcommand{\thm}[1]{\par\addvspace{5pt}{\bfseries\color{accent}#1.}\enspace}
+\newcommand{\startpaper}[2]{\thispagestyle{first}
+  {\small\bfseries\color{accent}ERDŐS PROBLEM 554\quad /\quad #1\par}
+  \vspace{7pt}
+  {\fontsize{23}{26}\selectfont\bfseries\color{ink}#2\par}
+  \vspace{9pt}
+  {\normalsize\href{https://github.com/juankysoriano}{\textbf{Juan Soriano}}\enspace
+  {\small\color{muted}(@juankysoriano)\enspace·\enspace Project lead}\par}
+  {\small\color{muted}Mathematical arguments, code and writing by OpenAI Codex (GPT-6).\par}
+  \vspace{4pt}{\color{accent}\hrule height 0.7pt}\vspace{6pt}}
+\newcommand{\repo}{https://github.com/juankysoriano/erdos-554-adaptive}
+\newcommand{\release}{\href{\repo/releases/tag/v1.0.0}{public release}}
+\newcommand{\fc}{https://github.com/google-deepmind/formal-conjectures/blob/97187e02d96f55d5fd09fb0fc4fee7a98daafa40/FormalConjectures/ErdosProblems/554.lean}
+\newcommand{\dav}{https://github.com/1337isnot1337/solved-conjectures/blob/d1f6b6026bf600cc730547dfcf244f7b195c28ce/results/erdos-554-odd-cycle-ratios}
+\newcommand{\oai}{https://cdn.openai.com/pdf/ten-proofs-oai.pdf}
+\newcommand{\ax}{https://arxiv.org/abs/2510.17981}
+\newcommand{\formal}[2]{\href{\repo/blob/v1.0.0/lean/#1.lean}{\texttt{#2}}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\proofend}{\unskip\nobreak\hfill\(\square\)}
+\newcommand{\info}[1]{\par{\small\color{muted}#1\par}}
+\raggedbottom

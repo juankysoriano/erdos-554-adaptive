@@ -1,0 +1,10 @@
+.lake/
+__pycache__/
+*.pyc
+*.olean
+*.ilean
+*.aux
+*.log
+*.xdv
+*.synctex.gz
+.DS_Store

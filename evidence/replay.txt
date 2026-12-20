@@ -1,0 +1,139 @@
+Adaptive covers and the multicolour triangle Ramsey number
+Verification record for version 1.0.0. The final theorem in Lean is conditional.
+Local clean build and tests on the release files, using prefilled dependency caches.
+A separate fresh kernel replay used identical local module sources.
+Mathlib revision d13f23b723b8a846827a245b89c10fc7d3f11612
+
+== Source SHA-256 ==
+3ff33717ec1b032464fd753c3b25b734919512e43da08884264b102e4a79cc14  .gitignore
+c27f4833618f94b134e3ee4b603b3dcfa43b0b58043356f6be1b312dabeb75c3  README.md
+1a623fbad686670f8b317d8f2d75249cdac062c69ed8e3cc82371fc291ccc85f  CITATION.cff
+cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE
+21d31854b9b8ecfdc60e393fe4163da0cc0de76ac1147447555e360dc5bdb8a8  NOTICE
+5e65d1485570a569c36824d30d6a3630b0b7792c77b96ea4572e3afdfff7b016  verify.py
+dede59d08bb8c784a87024b51c10f7d2e439db54407cd574ffea518405fe5d14  lake-manifest.json
+7bcae3cebe72a59f06088d22477478a06702d54762a2111d0f127dada8bde073  lakefile.toml
+d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b  lean-toolchain
+7f8b2a23c3be700990d8cc87e8a688017d7b3a0ef26e3f329e04052d7203e8e0  review/README.md
+99b21cabaf41624fd884e77f7425e169d5168c1224d17ba6c4a2e05e12e5e176  review/check.py
+9466619146d111fc12c0e0707a2d33d019fcf9f0ca417e58fca332297404d4d4  paper/layout.tex
+56bc1a38f4b7ae4871deaa1ac6b407e620e29a37bd322b54ca6abce846748125  paper/adaptive.tex
+ec18c8afb085aa2bc2b1518fde6064b5f2d5dc10a50c99fc0d72459992784dba  paper/adaptive.pdf
+adc98ddfb194c7901322efa286087837657f15298e9d9a2fff994d76867c5bcb  lean/Assembly.lean
+a545d60c4b599ae7e8c18f6e29f6e2b77cd3fff1fed90e51bdd2d48d8f3485da  lean/Asymptotic.lean
+66da984e6bfe57cafec842a11196537b9808fb2754b81be068a0fb05bb8ce341  lean/Audit554.lean
+098549dc0059e73b3d2b76a0efb78a2dd35f530ec15f4906845c82828f3e05ae  lean/Blocks.lean
+745e3255246979b67e8ee5204fcdaa62a0d7d30e62f753616bda4b12fe718f07  lean/Cover.lean
+956f858808e2c2a19d4a1181c7a55cf2f268f653d1936138097fde86082231d2  lean/Lift.lean
+7153f24e3476abc73bf62b1309d1843503a3f77f600c6cdbcda6745950c9554a  lean/Masked.lean
+1fa5465c11014bba0f9bd9958d32d0f1e0ad74d3a7ca283e73ace8d03df00ffe  lean/Packing.lean
+169698d654145096ab6498b5735b00c93a59d10c82f44d4445eafd6b4d06acef  lean/Ramsey.lean
+63036007598223893d9c33fa5ae79ca5de26b1751f7b790852dd4ac4b4c0484d  lean/Reading.lean
+5902af0005d58d70aba107cae85ca7e136ca38fc4b8bde5c2e154f2c2f3be1f6  lean/Records.lean
+ce69903ee87e0522d61386e22cc331059762bb7da9c11f587a97a6a7b8653f3a  lean/Result.lean
+23877adddc8b27f36d45ec01d07f55d6672b785a9effdfb6f20a2a15f8c2b47c  lean/Tables.lean
+
+== lake --wfail build followed by python3 -u verify.py ==
+Sun Dec 20 05:53:33 UTC 2026
+Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Python 3.14.3
+✔ [2035/2057] Built Records (2.2s)
+✔ [2040/2057] Built Cover (1.9s)
+✔ [2041/2057] Built Packing (1.0s)
+✔ [2044/2057] Built Blocks (1.9s)
+✔ [2045/2057] Built Tables (2.2s)
+✔ [2049/2057] Built Lift (2.1s)
+✔ [2050/2057] Built Ramsey (1.8s)
+✔ [2051/2057] Built Masked (3.2s)
+✔ [2052/2057] Built Asymptotic (3.4s)
+✔ [2053/2057] Built Reading (2.9s)
+✔ [2054/2057] Built Assembly (2.9s)
+✔ [2055/2057] Built Result (2.9s)
+ℹ [2056/2057] Built Audit554 (2.7s)
+info: lean/Audit554.lean:3:0: 'Adaptive.Records.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:4:0: 'Adaptive.Records.small_description_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:5:0: 'Adaptive.Tables.avoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:6:0: 'Adaptive.Tables.short_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:7:0: 'Adaptive.Tables.word_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:8:0: 'Adaptive.Tables.hit_survivors' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:9:0: 'Adaptive.Masked.heavy' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:10:0: 'Adaptive.Masked.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:11:0: 'Adaptive.cover_of_plans' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:12:0: 'Adaptive.predictor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:13:0: 'Adaptive.Groups.Reads.prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:14:0: 'Adaptive.Groups.implement' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:15:0: 'Adaptive.Reading.parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:16:0: 'Adaptive.record_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:17:0: 'Adaptive.Preparation.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:18:0: 'Adaptive.Rule.separates' depends on axioms: [propext]
+info: lean/Audit554.lean:19:0: 'Adaptive.bridge_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:20:0: 'Adaptive.prepend' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:21:0: 'Adaptive.Packing.pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:22:0: 'Adaptive.finite_ramsey' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:23:0: 'Adaptive.triangle_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: lean/Audit554.lean:24:0: 'Adaptive.from_preparations' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (2057 jobs).
+PASS  34048 lists, including 898 losing trees
+PASS  782336 online readouts, 14998 required hits
+PASS  170100 restricted words with exact miss counts
+PASS  4096 pairs in the two-time game
+PASS  90 histories, 4005 edges, 117480 triples
+PASS  ignoring the prediction rule permits a monochromatic triangle
+PASS  repeat, look-ahead and one-sided-coverage controls
+'Adaptive.Records.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.Records.small_description_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.Tables.avoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.Tables.short_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.Tables.word_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.Tables.hit_survivors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.Masked.heavy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.Masked.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.cover_of_plans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.predictor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.Groups.Reads.prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.Groups.implement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.Reading.parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.record_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.Preparation.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.Rule.separates' depends on axioms: [propext]
+'Adaptive.bridge_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.prepend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.Packing.pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.finite_ramsey' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.triangle_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Adaptive.from_preparations' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS  22 axiom checks
+PASS  Lean accepted conditional theorem and finite margins
+PASS  Lean rejected wrong leaf count
+PASS  Lean rejected insufficient table margin
+Sun Dec 20 05:54:23 UTC 2026
+
+== Separate fresh kernel replay on the same Lean sources ==
+lake env leanchecker --fresh -v Records
+replaying Records with --fresh
+lake env leanchecker --fresh -v Cover
+replaying Cover with --fresh
+lake env leanchecker --fresh -v Blocks
+replaying Blocks with --fresh
+lake env leanchecker --fresh -v Packing
+replaying Packing with --fresh
+lake env leanchecker --fresh -v Ramsey
+replaying Ramsey with --fresh
+lake env leanchecker --fresh -v Asymptotic
+replaying Asymptotic with --fresh
+lake env leanchecker --fresh -v Tables
+replaying Tables with --fresh
+lake env leanchecker --fresh -v Masked
+replaying Masked with --fresh
+lake env leanchecker --fresh -v Lift
+replaying Lift with --fresh
+lake env leanchecker --fresh -v Reading
+replaying Reading with --fresh
+lake env leanchecker --fresh -v Assembly
+replaying Assembly with --fresh
+lake env leanchecker --fresh -v Result
+replaying Result with --fresh
+lake env leanchecker --fresh -v Audit554
+replaying Audit554 with --fresh
+All recorded steps completed successfully.
+2026-12-20T06:04:29Z

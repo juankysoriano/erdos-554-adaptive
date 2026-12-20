@@ -1,0 +1,210 @@
+% CC BY 4.0. See the contribution statement on the last page.
+\input{layout.tex}
+\newcommand{\shortname}{Adaptive covers}
+\hypersetup{pdftitle={Adaptive covers and the multicolour triangle Ramsey number}}
+\begin{document}
+\startpaper{RAMSEY THEORY\quad·\quad PARTIAL RESULT}{Adaptive covers and the multicolour\\triangle Ramsey number}
+
+\textbf{Abstract.} We show that $R_k(K_3)\ge(c\sqrt{k}/\log k)^k$ for an absolute $c>0$ and all sufficiently large $k$. The main ingredient is a two-player guessing game with feedback. For $j$ possible times, $O(j\log j)$ labels per player suffice for a guaranteed hit, even if all the labels arrive simultaneously. We apply the game to entire blocks of colour histories. The comparison with the five-cycle in \href{\fc}{Erdős Problem 554} remains open.
+
+\section{1\quad A cover for every pair of histories}
+
+Write $R_k(F)$ for the least order of a complete graph in which every edge-colouring with at most $k$ colours contains a monochromatic copy of $F$. All unmarked logarithms are natural. We use $[j]=\{1,\ldots,j\}$.
+
+\thm{Theorem 1}There is an absolute constant $c>0$ such that, for all sufficiently large $k$,
+\[
+  R_k(K_3)\ \ge\ \left(\frac{c\sqrt k}{\log k}\right)^k .
+\]
+
+The palette construction and the use of guesses between blocks are due to \href{\oai}{OpenAI, Chapter~9}. The history invariant and the use of feedback are from \href{\dav/triangle.md}{the triangle proof in Cinna Davis's collection}, which gives $(c_0\sqrt k/(\log k)^3)^k$. Our change is to allow feedback in both directions and cover arbitrary assignments. We retain every vertex of each selected block. The earlier fixed-guess method goes back to Alon, Ben-Eliezer, Shangguan and Tamo, as discussed in Chapter~9, Section~1.1. Our game with feedback gives no bound for the static hat game.
+
+\subhead{The game}Fix disjoint sets $A,D$ of $d$ labels each. Player $X$ knows $x\in[j]^A$ and guesses the arrival times $y\in[j]^D$. Player $Y$ knows $y$ and guesses $x$. At each time each player may guess any number of labels for that time, then sees the entire set of arrivals on the side being guessed. A label may be guessed at most once along each history. The players never see each other's guesses. They win together if either ever guesses one label at its actual time.
+
+\thm{Theorem 2}For $C=10^{12}$, all sufficiently large $j$ and $d=\ceil{Cj\log j}$, there are deterministic strategies winning the game for every $x,y$.
+
+\subhead{Idea}Player $X$ reads a short initial portion of $y$. This determines a partition of $A$ that $Y$ already knows. It lets $X$ compress $x$ to a record, often just a few times. Each record specifies a word of guesses for $X$. For each $y$ the records on which these guesses could fail form a list that $Y$ can cover from time one. We reserve separate labels for failures of this compression and for histories with too many early arrivals.
+
+\info{Section 2 deduces Theorem 1 from Theorem 2. Sections 3--6 prove Theorem 2. Section 7 describes which parts are checked in Lean.}
+
+\newpage
+\section{2\quad From the game to a colouring}
+
+Fix $s,t\ge1$ with $st\le k$ and a winning game on $d$ labels with $s$ times. We construct a colouring of order $N_s$ without a monochromatic triangle, satisfying
+\begin{equation}\label{finite}
+ (s!)^t\ \le\ N_s(k+1)^{2ds}.
+\end{equation}
+
+At level $a$ the palette has $at$ colours. Each vertex has a history, an ordered partition of the palette into $a$ classes of size $t$. Write $\tau_i(v)$ for the position of colour $i$ in the history of $v$. Every edge $vw$ of colour $i$ must satisfy the invariant
+\[
+ \tau_i(v)\ne\tau_i(w),\qquad
+ \text{the classes agree strictly before }\min\{\tau_i(v),\tau_i(w)\}.
+\]
+Start at $a=1$ with one vertex.
+
+\subhead{Choosing blocks}To pass from $a$ to $a+1$, greedily choose $t$-sets $S$ in the new palette with $|S\setminus T|\ge d$ for different chosen sets. A selection excludes at most $(k+1)^{2d}$ sets, since we can encode the two differences by ordered lists padded with a blank symbol to length $d$. We obtain at least
+\[
+  \frac{\binom{(a+1)t}{t}}{(k+1)^{2d}}
+  \ \ge\ \frac{(a+1)^t}{(k+1)^{2d}}
+\]
+blocks. In each block $S$ use a fresh copy of the preceding colouring, relabel its palette bijectively onto the complement of $S$ and prepend $S$ to its histories.
+
+\subhead{Crossing edges}For each pair $S,T$ fix $d$ labels $A$ in $T\setminus S$ and $d$ labels $D$ in $S\setminus T$. The old histories of vertices in $S,T$ give times $x$ on $A$ and $y$ on $D$, respectively. Use the same game for this whole pair of blocks, padding the old histories with empty times up to $s$. Colour a crossing edge by a correctly guessed label, breaking ties in a fixed order. Its earlier time in the new histories is one. The invariant follows on all edges.
+
+\subhead{Triangles}For fixed $i$, crossing edges of colour $i$ run between blocks with $i$ in the first class and blocks without it. This excludes three distinct blocks. For two vertices in one block joined by an internal $i$-edge, $i$ belongs to the old palette of that block. An outside vertex could use $i$ on both incident edges only by guessing $i$ correctly on both old histories. They agree before the earlier occurrence, so that guess would spend $i$ on both histories. The later occurrence cannot also be hit. Induction excludes triangles in one block. Multiplying the block counts gives \eqref{finite}.
+
+\subhead{Parameters}Take $C'=C+1$, $s=\fl{\sqrt k/(2C'\log k)}$, $t=\fl{k/s}$ and apply Theorem~2 with $j=s$. Then $d\le C's\log s$ for large $k$. Since $s!\ge(s/e)^s$, $0\le k-st<s$, and $2ds\log(k+1)\le k$ eventually, \eqref{finite} gives $\log N_s\ge k(\log s-3)$. This proves Theorem~1, for instance with $c=1/(4C'e^3)$.\proofend
+
+\newpage
+\section{3\quad Predicting a short record}
+
+We prove two elementary facts for use in Theorem~2. All tables, lists and orders used in the proof will be fixed before play.
+
+\subhead{Ordered events}Take $m$ ordered groups of labels, each split into $r\ge1$ parts, with all $mr$ parts disjoint. Starting with $t_0=0$, let $t_i$ be the first time strictly after $t_{i-1}$ at which every part of group $i$ has an arrival. Stop on failure. A complete record is the word $(t_1,\ldots,t_m)$. Its entries can be read one at a time from the actual arrivals.
+
+A predictor may name up to $r$ possible values for the next entry after seeing the preceding entries. A correct prediction anywhere wins. Implement these predictions by assigning one distinct part of group $i$ to each predicted time and guessing all labels of that part at that time. Ignore times already past and cancel remaining guesses for this group after the event. When the prediction is correct, the assigned part has an arrival. Every label is spent at most once.
+
+\thm{Lemma 3}If a list of words in $[j]^m$ admits no winning predictor, it contains the $\ell=(r+1)^m$ distinct path words of a full $(r+1)$-ary tree of depth $m$ with time labels on the edges. At most $j^{2(\ell-1)}$ labelled trees are needed as possible obstructions.
+
+\emph{Proof.} For $m=0$ a losing list must contain the empty word. Otherwise split by first entry. If at most $r$ entries had losing suffix lists, predict just these entries and use a winning continuation for each other entry. Thus at least $r+1$ entries have losing suffix lists. Recurse on $r+1$ of them. The children at each split have distinct labels, so the path words are distinct. The ordered tree has $(r+1)(\ell-1)/r\le2(\ell-1)$ edges.\proofend
+
+\subhead{One table for many possible masks}A table gives each record $h$ an independent uniform word $F(h)\in[j]^d$. For each of at most $j^d$ input words $z\in[j]^d$, fix at most $j^3$ eligible sets of coordinates, each of size at least $(a+3)j\log j$, where $a=10^{11}$. Call $h$ a survivor for $z$ if $F(h)$ misses $z$ at every coordinate of \emph{some} eligible set. All eligible sets are fixed independently of the table. For each fixed $z$,
+\[
+ \Pr(h\text{ survives})\le j^3(1-1/j)^{(a+3)j\log j}\le j^{-a}.
+\]
+Survival is independent across distinct records for that $z$. No independence between eligible sets is needed.
+
+\thm{Lemma 4}In each of the following settings one can fix a table that works for every $z$.
+
+\textbf{(i)} If there are at most $j^p$ records and $d+pL<aL$, fewer than $L$ survive for each $z$. Indeed the probability of failure is at most $j^{d+pL-aL}<1$.
+
+\textbf{(ii)} For the words of Lemma~3, if $d+2(\ell-1)<a\ell$, the survivors admit a winning predictor. By Lemma~3 the probability of failure is at most $j^{d+2(\ell-1)-a\ell}<1$. This applies to every sublist, including just the words realizable by ordered events.\proofend
+
+\newpage
+\section{4\quad Witnesses and two reserved sets}
+
+For the rest of the proof put
+\[
+  d=\ceil{10^{12}j\log j},\quad L=\ceil{16j\log j},\quad
+  b=\ceil{10^6\log j},\quad M=\ceil{3d\,64^b}.
+\]
+We work with sufficiently large $j$. In particular $jM\le j^{10^7}$ and $d+10^7L<aL$.
+
+\thm{Lemma 5}On a set of $d$ labels we can associate to each time $M$ indexed $b$-subsets called witnesses. Every set of size at least $d/32$ contains a witness for each time. Any $l$ distinct indices, including the time in each index, with $1\le l\le L$, cover at least
+\[
+ v_l=\ceil{4096l(1+\log(L/l))}
+\]
+labels in their union.
+
+\emph{Proof.} Choose all witnesses independently and uniformly. Since $b\le d/64$, sampling without replacement gives containment in a fixed target with probability at least $64^{-b}$. The probability of any containment failure is at most $j2^d e^{-3d}=o(1)$. Write $p_l=v_l/l$. The probability of an expansion failure is at most
+\[
+ \sum_{l=1}^L \binom{jM}{l}\binom{d}{v_l}
+ \left(\frac{v_l}{d}\right)^{bl}
+ \le \sum_{l=1}^L\left[jM e^{p_l}\left(\frac{v_l}{d}\right)^{b-p_l}\right]^l=o(1).
+\]
+Indeed $v_l\le4096L+1$, $v_l/d\le2^{-20}$ and $p_l\le b/10$ eventually. Thus the bracket tends uniformly to zero. This proves both properties simultaneously.\proofend
+
+Use such systems on $A$ and $D$. By Hall's marriage theorem every list of at most $L$ indices in either system admits distinct representatives. Set
+\[
+ U=\ceil{j^{2/5}},\qquad K=\ceil{j^{9/20}} .
+\]
+A signal lists $K$ distinct labels of $D$ with a time for each. There are at most $Z=(jd)^K$ signals.
+
+\thm{Lemma 6}There is a family of at most $j^3$ pairs $(H,S)$ of disjoint subsets of $D$ with $|H|+|S|\le d/4$ having the following property. For any lists of at most $L$ distinct witness indices in $D$ and at most $U$ signals, some pair provides distinct representatives for the witnesses in $H$ and distinct representatives for the signals in $S$.
+
+\emph{Proof.} Assign each label independently to $H,S$ or neither with probabilities $1/32,1/32,30/32$. The size bound fails with probability $o(1)$. For a fixed list and any $l$ of its witnesses, the mean number of neighbours in $H$ is at least $v_l/32\ge2l$. The binomial lower-tail bound and a union bound give Hall failure probability at most
+\[
+ \sum_{l=1}^L(eL/l)^l e^{-v_l/256}\le\sum_{l\ge1}e^{-15l}<1/8.
+\]
+Every listed signal has at least $K/64>U$ labels in $S$ except with probability at most $Ue^{-K/256}=o(1)$, so greedy choice suffices. Success has probability above $1/2$. Sample $j^3$ pairs and discard oversized ones. The number of list pairs is at most $(1+jM)^L(1+Z)^U=\exp(o(j^3))$. A union bound proves the lemma.\proofend
+
+\newpage
+\section{5\quad Reading a partition from the first arrivals}
+
+Order the labels of $D$ by their times in $y$, with ties broken by a fixed label order. Take the first $K$ labels and their times as the signal $\sigma(y)$, and let $\tau$ be the time of the $K$-th label. Player $Y$ knows both from the outset. Player $X$ learns them only \emph{after} guessing at $\tau$. Fewer than $K$ labels arrive strictly before $\tau$, even when the last signal entry belongs to a large tie.
+
+Call $y$ exceptional if at least $d/4$ labels arrive at $\tau$. Otherwise fewer than $K+d/4$ labels have arrived through $\tau$. In this case $\tau<j$.
+
+Reserve a set $A_0\subseteq A$ of $\fl{d/4}$ labels for exceptional inputs. Partition $A_*=A\setminus A_0$ separately for each possible signal. Use
+\[
+  B=\ceil{16\log j},\qquad r=\ceil{j^{1/3}} .
+\]
+The following table gives the types of parts, their sampling probabilities per label and the record read from $x$ on each type.
+
+\begin{center}\small
+\begin{tabular}{@{}llcl@{}}
+\toprule
+Type & Parts & Probability per part & Complete record\\
+\midrule
+I & One set & $1/3$ & A witness index including time\\
+II & Four groups of $r$ parts & $1/(12r)$ & Four ordered event times\\
+III & $B$ groups of one part & $1/(3B)$ & $B$ ordered event times\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Type I succeeds when at least $d/32$ labels in its set arrive at a common time. Choose a witness of Lemma~5 contained in those arrivals, using fixed tie-breaking. Types II and III use the ordered events of Section~3. A signal is good for $x$ if at least one test succeeds. Select the first successful type and its record. All three tests use disjoint labels and can be run separately.
+
+\thm{Lemma 7}The partitions can be fixed so that for every $x$ at most $U$ signals are bad.
+
+\emph{Proof.} Sample independently over signals and labels as in the table. Fix $x$ and count only arrivals in $A_*$. For one signal we distinguish three cases.
+
+\textbf{(i)} If some time has at least $d/8$ arrivals, its mean count in type I is at least $d/24$. A binomial tail bound gives failure probability $\exp(-\Omega(d))$.
+
+\textbf{(ii)} If four times have at least $d/(16B)$ arrivals each, fix four such times in order. Except with probability at most $4r\exp(-d/(192Br))$, the $i$-th time meets every part of group $i$ in type II. The actual $i$-th event then occurs no later than that time, by induction.
+
+\textbf{(iii)} Otherwise at least $3d/8$ arrivals lie at times with fewer than $d/(16B)$ arrivals. Accumulate these times greedily in order into $B$ disjoint successive windows, each with mass at least $d/(16B)$ and less than $d/(8B)$. There is ample mass since the windows together use less than $d/8$. Except with probability at most $B e^{-d/(48B^2)}$, each window $i$ has a label in group $i$ of type III. Again the events complete by the end of the last window.
+
+Thus a given signal fails with probability at most $\exp(-c_1 j^{2/3})$ for some $c_1>0$. The probability of any $x$ with at least $U$ failures is at most $j^d Z^U\exp(-c_1 U j^{2/3})=o(1)$, since $d\log j=O(j\log^2 j)$, $U\log Z=O(j^{17/20}\log j)$ and $2/5+2/3>1$.\proofend
+
+\newpage
+\section{6\quad Assembling the two strategies}
+
+We now fix the tables and specify exactly what is known when each guess is made. A word of guesses assigns one time to each label. When restricted to a set, only the indicated labels are guessed.
+
+\subhead{Exceptional inputs}For exceptional $y$ let $w(y)$ be an index of a witness contained in the arrivals of $D$ at $\tau$, including that time in the index. Use Lemma~4(i) with records the $jM$ indices of $D$, input $x$ and sole eligible set $A_0$. Its size is at least $(a+3)j\log j$. We obtain a word $F_0(w)$ on $A$ for each index such that, for every $x$, fewer than $L$ indices miss $x$ throughout $A_0$.
+
+If $y$ is exceptional, player $Y$ guesses $F_0(w(y))$ on $A_0$ from time one. The choice uses only $y$.
+
+\subhead{Two reserves on the other side}Knowing $x$, player $X$ forms the list of missed indices just described and the list of bad signals for $x$ from Lemma~7. Apply Lemma~6. Fix one resulting pair $(H,S)$ and representatives, all using $x$ alone. Guess the distinct representatives in $H$ at their witness times and those in $S$ at their signal times. These guesses begin at time one.
+
+For an exceptional $y$, either $Y$ hits on $A_0$ or $w(y)$ is on the missed list and $X$ hits on $H$. For any $y$ with a bad signal, $X$ hits on $S$. Neither conclusion requires player $X$ to know $y$ in advance.
+
+\subhead{Words for the remaining labels}For nonexceptional $y$ and any mask pair of Lemma~6 put
+\[
+ E(y,H,S)=\{i\in D\setminus(H\cup S):y_i>\tau\}.
+\]
+It has size at least $d/2-K\ge d/3\ge(a+3)j\log j$. These sets depend only on the prefix through $\tau$ and the mask. For each of the three record types use a separate table of Lemma~4, with inputs the nonexceptional $y$ and all the sets $E(y,H,S)$ eligible.
+
+For type I, Lemma~4(i) applies with $p=10^7$. For types II and III use Lemma~4(ii) with $\ell=(r+1)^4\ge j^{4/3}$ and $\ell=2^B\ge j^{16\log 2}$ respectively. In both cases $d+2(\ell-1)<a\ell$ eventually. Each word $F(h)$ is fixed by the type and record alone.
+
+\subhead{The two plays}After $\tau$, for nonexceptional $y$ and a good signal, $X$ computes the selected record $h$ of $x$ and uses $F(h)$ on the actual $E(y,H,S)$, ignoring all word entries at times $\le\tau$. Since all these labels arrive after $\tau$, ignoring those entries never discards a hit.
+
+Player $Y$ already knows $y$, the signal and the partition before time one. Compute all three survivor lists, allowing every possible mask. Among type I indices keep those whose witness lies in the type I part. Guess distinct representatives there by Lemma~5. In types II and III run the winning predictions of Lemma~4(ii) as described in Section~3. The disjoint parts permit all three rules to run at once. If a revealed prefix leaves no compatible records for a rule, that rule may simply pass thereafter.
+
+\newpage
+\subhead{Why the strategies win}Suppose neither player hits. Then $y$ is nonexceptional and its signal is good for $x$. The actual mask of $X$ witnesses survival of the selected record $h$. In type I the chosen witness lies in the prescribed part and every one of its labels arrives at its recorded time. In types II and III the ordered events produce the actual record under the online reading rule. In each case $Y$ hits, a contradiction. This proves Theorem~2.\proofend
+
+\section{7\quad Scope and verification}
+
+\subhead{The odd-cycle ratio}For a fixed $n\ge2$, \href{https://users.renyi.hu/~p_erdos/1975-23.pdf\#page=12}{Erdős and Graham, Section~6(v)}, ask if the ratio $R_k(C_{2n+1})/R_k(K_3)$ tends to zero as $k\to\infty$. For $n\ge3$, combine Theorem~1 with the bound of \href{\ax}{Axenovich, Cames van Batenburg, Janzer, Michel and Rundström, Theorem~1.1}, to obtain
+\[
+ \frac{R_k(C_{2n+1})}{R_k(K_3)}
+ \ \le\ \left(\frac{C_n\log k}{k^{1/2-1/n}}\right)^k
+\]
+for large $k$. The zero limit in this range already follows from the earlier triangle bound in Davis's collection. The improvement here is in the logarithmic factor.
+
+For $n=2$, \href{\dav/five.md}{the five-cycle proof in that collection} gives $R_k(C_5)\le\sqrt{k!}\exp(O(\sqrt k))$. Taking $k$-th roots, that upper bound has order $\sqrt k$ and our triangle lower bound has order $\sqrt k/\log k$. This gap leaves the five-cycle comparison unresolved.
+
+\subhead{What Lean checks}The \release{} supplies Lean~4 proofs of the following parts of the argument. Each link points to the source for that step.
+
+\textbf{The colouring.} \formal{Cover}{Cover} defines causal rules and verifies the crossing construction. \formal{Blocks}{Blocks}, \formal{Packing}{Packing} and \formal{Ramsey}{Ramsey} give the iteration and \eqref{finite}. \formal{Asymptotic}{Asymptotic} derives the bound of Theorem~1 under the hypothesis that covers with $O(s\log s)$ labels exist for all sufficiently large $s$. It uses a symmetric edge-colour function on finite indices, ignoring the diagonal.
+
+\textbf{The record tables.} \formal{Records}{Records} proves Lemma~3 for abstract words. \formal{Tables}{Tables} and \formal{Masked}{Masked} prove finite counting forms of Lemma~4. For larger eligible sets take a subset of the required size. Time indices in the code start at zero.
+
+\textbf{Putting the rules together.} \formal{Lift}{Lift} turns predictions of times into causal guesses on arrival streams. It extends intended hits to arbitrary histories by taking all continuations of a compatible prefix. \formal{Reading}{Reading} combines the three tests. \formal{Assembly}{Assembly} uses the tables to build winning rules from the finite preparation data.
+
+\textbf{Remaining mathematical inputs.} The theorem \formal{Result}{from\_preparations} assumes the existence of the preparation data with the stated numerical margins for all sufficiently large sizes. This includes the witness, mask and partition estimates, their application to the initial signal and the choices of representatives. Those steps are proved in the text. Small finite checks of the rules accompany the source.
+
+\subhead{Contributions}Juan Soriano (@juankysoriano) initiated and directs the project. OpenAI Codex (GPT-6) developed the mathematical arguments, formal proofs, checks and text, including separate AI review. We make no claim of external peer review or priority. We welcome dated references to related work.
+
+\end{document}
