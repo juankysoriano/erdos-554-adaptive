@@ -1,15 +1,15 @@
 Erdős Problem 554 · Adaptive covers and the multicolour triangle Ramsey number
-Version 1.0.0 · 20 December 2026
+Version 1.1.0 · 20 December 2026
 
 Juan Soriano (@juankysoriano) initiated and leads this project.
 OpenAI Codex (GPT-6) developed the mathematical arguments, formal proofs,
 code and written presentation.
 
 Software in this project is distributed under the Apache License,
-Version 2.0 (LICENSE). The article, TeX sources and explanatory text are
+Version 2.0 (LICENSE). The articles, TeX sources and explanatory text are
 licensed under Creative Commons Attribution 4.0 International.
 https://creativecommons.org/licenses/by/4.0/
 
 The palette construction and the history invariant are credited in the
-article and the README. Lean and Mathlib are separately licensed
+articles and the README. Lean and Mathlib are separately licensed
 dependencies. No outside endorsement is implied.

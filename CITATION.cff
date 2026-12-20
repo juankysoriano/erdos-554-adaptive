@@ -2,23 +2,23 @@ cff-version: 1.2.0
 message: >-
   Cite this release as a project led by Juan Soriano (@juankysoriano).
   OpenAI Codex (GPT-6) developed the mathematical arguments, Lean formalization,
-  code and text. See the contribution statement in the paper.
+  code and text. See the contribution statement in each paper.
 title: "Adaptive covers and the multicolour triangle Ramsey number"
 type: software
 authors:
   - family-names: Soriano
     given-names: Juan
     website: "https://github.com/juankysoriano"
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-20"
 repository-code: "https://github.com/juankysoriano/erdos-554-adaptive"
-url: "https://github.com/juankysoriano/erdos-554-adaptive/releases/tag/v1.0.0"
+url: "https://github.com/juankysoriano/erdos-554-adaptive/releases/tag/v1.1.0"
 license: Apache-2.0
 abstract: >-
   A two-sided prediction game with feedback gives a lower bound for
-  the multicolour triangle Ramsey number. Lean checks the transfer
-  from finite preparation data to the asymptotic result. The paper
-  and its TeX source are licensed separately under CC BY 4.0.
+  the multicolour triangle Ramsey number. Lean checks the transfers
+  from the stated game hypotheses. The two papers and their TeX
+  sources are licensed separately under CC BY 4.0.
 keywords:
   - Erdős problems
   - Ramsey theory

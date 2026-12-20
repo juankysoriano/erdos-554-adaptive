@@ -1,0 +1,353 @@
+% CC BY 4.0. See the contribution statement on the last page.
+\input{layout.tex}
+\newcommand{\shortname}{Short records}
+\renewcommand{\release}{\href{\repo/releases/tag/v1.1.0}{public release}}
+\renewcommand{\formal}[2]{\href{\repo/blob/v1.1.0/lean/#1.lean}{\texttt{#2}}}
+\newcommand{\firstnote}{\href{\repo/blob/9b0cf8e6f74d0d9e3b5dfdae0b204400587a89f3/paper/adaptive.pdf}{Note I}}
+\newcommand{\nxt}{\newpage}
+\fancyfoot[L]{\footnotesize\color{muted}20 December 2026\quad v1.1.0\quad
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}
+\hypersetup{pdftitle={Short records for the multicolour triangle Ramsey number}}
+\begin{document}
+\startpaper{RAMSEY THEORY\quad·\quad NOTE II}{Short records for the multicolour\\triangle Ramsey number}
+
+\textbf{Abstract.} A label appears at one of $j$ possible times. To predict its arrival, a player may use everything seen before that time. We show that two players, each knowing one side of the assignment, can force a correct prediction using $O(j\log\log j)$ labels per side. We deduce a triangle Ramsey lower bound of $(c\sqrt{k/(\log k\log\log k)})^k$. This improves \firstnote{} and leaves the five-cycle case of \href{\fc}{Erdős Problem 554} open.
+
+\section{1\quad The results}
+
+Let $R_k(G)$ be the least number of vertices that forces a monochromatic copy of $G$ in every edge-colouring of the complete graph with at most $k$ colours. All logs are natural unless a base is displayed. Put $[j]=\{1,\ldots,j\}$.
+
+\thm{Theorem 1}For some absolute $c>0$ and all sufficiently large $k$,
+\[
+ R_k(K_3)\ \ge\ \left(c\sqrt{\frac{k}{\log k\,\log\log k}}\right)^k .
+\]
+
+\subhead{The game}Players $X,Y$ have disjoint alphabets of $d$ labels each. Each label has an arrival time in $[j]$. Each player knows the entire assignment on their own side. At time $u$ each guesses any subset of the opposite alphabet for time $u$, then sees the actual arrivals on that side. A label may be guessed at most once in a play. Players never see each other's guesses. They win together as soon as one guess is correct.
+
+\thm{Theorem 2}For every sufficiently large $j$, deterministic winning strategies exist with $d=O(j\log\log j)$, for all pairs of assignments.
+
+\subhead{An example of the saving}Give each label its own short list of times. Suppose the next event is the arrival of some label at the third entry on its list. Guessing \emph{third} means scheduling every eligible label at its own third entry. This covers the event even when those entries occur at different times. The recorded symbol now costs just the logarithm of the list length. We handle large simultaneous arrivals separately.
+
+\info{Section 2 gives the transfer. Sections 3--12 prove Theorem 2. Section 12 also gives the scope of the Lean checks. In particular the existence of the random tables is proved here in writing.}
+
+\nxt
+\section{2\quad From the game to a colouring}
+
+We recall the argument of \firstnote{} using the palette construction of \href{\oai}{OpenAI, Chapter~9} and the history invariant from \href{\dav/triangle.md}{Cinna Davis's triangle proof}.
+
+Fix $s,t\ge1$ with $st\le k$ and a winning game on $d$ labels with $s$ times. We construct a colouring of order $N_s$ without a monochromatic triangle, satisfying
+\begin{equation}\label{finite}
+ (s!)^t\ \le\ N_s(k+1)^{2ds}.
+\end{equation}
+
+At level $a$ the palette has $at$ colours. Each vertex has a history, an ordered partition of the palette into $a$ classes of size $t$. Write $\tau_i(v)$ for the position of colour $i$ in the history of $v$. Every edge $vw$ of colour $i$ must satisfy the invariant
+\[
+ \tau_i(v)\ne\tau_i(w),\qquad
+ \text{the classes agree strictly before }\min\{\tau_i(v),\tau_i(w)\}.
+\]
+Start at $a=1$ with one vertex.
+
+\subhead{Choosing blocks}To pass from $a$ to $a+1$, greedily choose $t$-sets $S$ in the new palette with $|S\setminus T|\ge d$ for different chosen sets. A selection excludes at most $(k+1)^{2d}$ sets, since we can encode the two differences by ordered lists padded with a blank symbol to length $d$. We obtain at least
+\[
+  \frac{\binom{(a+1)t}{t}}{(k+1)^{2d}}
+  \ \ge\ \frac{(a+1)^t}{(k+1)^{2d}}
+\]
+blocks. In each block $S$ use a fresh copy of the preceding colouring, relabel its palette bijectively onto the complement of $S$ and prepend $S$ to its histories.
+
+\subhead{Crossing edges}For each pair $S,T$ fix $d$ labels $A$ in $T\setminus S$ and $d$ labels $D$ in $S\setminus T$. The old histories of vertices in $S,T$ give times $x$ on $A$ and $y$ on $D$, respectively. Use the same game for this whole pair of blocks, padding the old histories with empty times up to $s$. Colour a crossing edge by a correctly guessed label, breaking ties in a fixed order. Its earlier time in the new histories is one. The invariant follows on all edges.
+
+\subhead{Triangles}For fixed $i$, crossing edges of colour $i$ run between blocks with $i$ in the first class and blocks without it. This excludes three distinct blocks. For two vertices in one block joined by an internal $i$-edge, $i$ belongs to the old palette of that block. An outside vertex could use $i$ on both incident edges only by guessing $i$ correctly on both old histories. They agree before the earlier occurrence, so that guess would spend $i$ on both histories. The later occurrence cannot also be hit. Induction excludes triangles in one block. Multiplying the block counts gives \eqref{finite}.
+
+\subhead{Parameters}Take $C\ge 1$ with $d\le Cs\log\log s$ from Theorem~2, and put
+\[
+ s=\fl{\frac{\sqrt k}{2C\sqrt{\log k\,\log\log k}}},\qquad t=\fl{k/s}.
+\]
+Then $2ds\log(k+1)\le k$ eventually. Using $s!\ge(s/e)^s$ and $0\le k-st<s$, we get $\log N_s\ge k(\log s-3)$ for all large $k$. Theorem~1 follows with $c=1/(4Ce^3)$.\proofend
+
+\nxt
+\section{3\quad What each player learns}
+
+We now prove Theorem 2. Use two sets $R,S$ of $n$ labels each per player, distinguished by a subscript when needed. Thus $d=2n$. We take
+\[
+\begin{aligned}
+ L&=\ceil{10^7\log\log j}, & F&=e^L, & n&=\ceil{10^{35}jL},\\
+ H&=\fl{n/F}, & \delta&=10^{-14}, & K&=\ceil{F^{10^8}},\\
+ U&=\ceil{jF^{-10000}}, & R_0&=\ceil{j F^{-1/2}} .
+\end{aligned}
+\]
+Every fixed power of $F$ is $j^{o(1)}$, while $F\ge(\log j)^{10^7}$. All estimates below hold for sufficiently large $j$. Public tables are fixed before play. Ties are settled by fixed orders.
+
+\subhead{Two tests}A player is \emph{exceptional} if at least $n-H$ labels of their $R$ arrive at a single time, and \emph{regular} otherwise. Separately, let $\tau$ be the first time by which at least $\delta n$ of their $S$ have arrived. Write $T$ for the set still to arrive in $S$ strictly after $\tau$.
+
+If $|T|\ge\delta n$, the word is \emph{normal}. A signal $\sigma$ is computed from its $S$-prefix through $\tau$. The player knows it before play. The other player learns it after guessing at $\tau$.
+
+If $|T|<\delta n$, the word has a \emph{jump}. At $b=\tau$ more than $(1-2\delta)n$ labels of $S$ arrive. Write $g(b)\in[K]$ for the block containing $b$ in a fixed balanced partition of $[j]$.
+
+\subhead{The two directions}Consider $X$ guessing in $Y$'s alphabet. On $R_Y$, player $X$ reserves a set $E$ of at least $n/4$ labels in case $Y$ is exceptional. If $X$ has a jump this is the first half. Otherwise it is determined by $X$'s signal (Section 10). Player $X$ always schedules this part from time one, before finding out whether $Y$ is exceptional.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+$X$'s input & Guesses in $R_Y\setminus E$ & Guesses in $S_Y$\\
+\midrule
+Exceptional & None & Reply in Section 8\\
+Regular, normal & Primary predictors & Signals, table, jump backup\\
+Regular, jump & Secondary predictors & Signals, table, two jumps\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Player $Y$ follows the same instructions with roles exchanged. The last two rows exploit the same principle. A record determines guesses for one player. On a miss, the record belongs to a predictable list known to the other player. Sections 4--7 supply the tools. Section 8 covers every pair with an exceptional player. The remaining cases occupy Sections 9--11.
+
+\subhead{Reading a record}A record will be a short description of events on a specified set of labels. A player knows all records of their own word once the index of the reading is specified. The other player can observe the successive symbols as they occur, without knowing any later symbol. Guesses along an impossible continuation can be stopped as soon as the observed history leaves the prescribed list. For complete histories we stop after the final symbol.
+
+\nxt
+\section{4\quad Predicting a list and allocating labels}
+
+\thm{Lemma 3 (short lists)}An event consists of a time and a label arriving then. Let each listed sequence have strictly increasing times and distinct labels. Assume the true sequence is readable, event by event, from arrivals up to the current time. A list of at most $q\ge2$ such sequences of length greater than $2+2\log_2 q$ can be hit.
+
+\subhead{Proof}Truncate to $2k$ events, where $k=\fl{\log_2 q}+1$. At a node with fewer than $2^h$ records and a set $B$ of spent labels, keep at least $2h+|B|$ events still to read. At most one next event can occur on at least $2^{h-1}$ records. If it exists and its label is available, schedule that label for its time and charge it to $B$. Cancel the guess if an earlier event intervenes, retaining the charge. If the frequent event is absent or blocked, pass.
+
+Read the next event and keep just its branch. Remove its label from $B$ since it cannot recur. On a branch of size below $2^{h-1}$ decrease $h$ by one. This pays for the event and at most one new charge. An unhit larger branch must have had its own label already spent, so $|B|$ decreases by one. The invariant follows. At $h=0$ no records remain. This proves the claim. An event containing several labels may be replaced by its least label according to a public order.\proofend
+
+\thm{Lemma 4 (loss trees)}For records of length $m$ on $W$ symbols suppose one can name up to $r\ge1$ possible next symbols after reading each prefix. If records survive independently with probabilities at most $p$, the chance of being unable to hit all survivors is at most
+\[
+  \binom W{r+1}^{(\ell-1)/r} p^\ell,\qquad \ell=(r+1)^m .
+\]
+Indeed an unwinnable list has at least $r+1$ next symbols with unwinnable suffix lists. Otherwise name all such symbols and continue on the other branches. Recursing gives a complete tree of depth $m$, with $\ell$ distinct surviving words. At each internal node choose a subset of $r+1$ symbols and order it canonically. The union bound gives the claim. Distinct listed sequences with the same symbol word need only one prediction for that word, provided a correct symbol always forces a hit.
+
+\thm{Lemma 5 (tables)}On $N\ge n/100$ labels, give each time and each possible record an independent uniform $q$-set. Allow at most $\exp(100(\log j)^2)$ records per time. Suppose $b l_*\le N/100$, $4b\le q\le N$ and $q/(\log j)^2\to\infty$. With high probability any $l\le l_*$ distinct times, with one record per time, admit $b$ disjoint representatives each. The sum of the Hall failure bounds has terms
+\[
+ j^l e^{100l(\log j)^2}\binom N{bl}(bl/N)^{ql}\le e^{-c ql}
+\]
+for some absolute $c>0$, by $\binom N{bl}\le(eN/(bl))^{bl}$. Use Hall on $b$ copies per request. Any failing set of copies would involve some $l$ requests whose full union has fewer than $bl$ elements. Each individual $q$-set lies in a fixed $bl$-set with probability at most $(bl/N)^q$.
+
+\nxt
+\section{5\quad Primary records}
+
+A partial assignment on $n$ labels specifies the active labels and their times. When reading begins, the active set will be known and all its times still in the future. Assume deleting any single time leaves at least $H$ active labels.
+
+For each of at most $\exp(F^9)$ indices, independently allocate each label to a first or second system with probability $1/8$ each, leaving it out of both otherwise. Use only active labels. The following two readings can run in parallel.
+
+\subhead{Two times}Assign first-system labels uniformly to two ordered groups of
+$r_0=\fl{j F^{-30000}}$ parts each. For each group read the earliest time strictly after the preceding event when every part has an arrival. Start before time one. Record the two times. To name $r_0$ possible next times use a distinct part per time, guessing its labels then and cancelling outstanding guesses at the actual event.
+
+\subhead{List positions}Assign second-system labels uniformly to $m=\ceil{10\log j}$ ordered groups. Give each label an independent list of $W=\ceil{F^{30000}}$ distinct uniform times. For each group take the first time strictly after the preceding event when a label arrives at a time on its own list. Break ties in a fixed order. Record only the position on that label's list. Predict one position as on page 1, skipping past times and cancelling outstanding guesses at the event. Different groups never spend the same label. The reader need not know which type will finish. Both predictors can run from the start on disjoint labels.
+
+\subhead{Completeness}Choose the first reading if both finish. Call an index bad if neither finishes. We can ensure at most $U$ bad indices per allowed assignment. Indeed call times with fewer than $n/F^3$ active arrivals light. If light times carry less than $H/2$ labels, there are two non-light times in order. Except with probability at most
+$2r_0\exp(-n/(16r_0F^3))$, they hit all parts of their respective groups. Earliest choice can only help.
+
+Otherwise take $m$ successive chunks of whole light times each with at least $H/(8m)$ active labels. Each overshoot is at most $n/F^3=o(H/m)$. Each label in chunk $u$ qualifies for group $u$ with probability $W/(8mj)$. Failure has probability at most $m\exp(-HW/(64m^2j))$. In either case an index is bad with probability at most $\exp(-F^{20000})$. For example the two exponents dominate constant multiples of $LF^{29997}$ and $LF^{29999}/(\log j)^2$, respectively. Independence across indices and the $j+1$ possible states of each label give the total failure bound
+\[
+  (j+1)^n\exp(UF^9-UF^{20000})=o(1).
+\]
+Also require the two systems together to use at most $n/2$ labels per index. The failure probability is $e^{-\Omega(n)}$ per index by concentration.
+
+\subhead{Surviving lists}At independent survival probability at most $\exp(-10^7 L)$ per distinct record, Lemma 4 gives failure probability $o((j+1)^{-3n})$ for each type. Indeed the log of the tree count is at most $10^5 L\ell$ in both cases. Use $\binom{j}{r_0+1}\le(ej/(r_0+1))^{r_0+1}$ for $\ell=(r_0+1)^2$, and $2\ell\log W$ for $\ell=2^m$. Both satisfy $\ell\gg n\log j$ with ratio tending to infinity.
+
+\nxt
+\section{6\quad Secondary records}
+
+The next system has only $j$ indices. It handles up to $R_0$ arbitrary surviving records, and has only a constant number of bad indices. We use it on an active set $T$ of size $t\ge\rho n$, with $\rho=\delta$ or $1/3$. For each index $a$ allocate every label independently to one of two disjoint sets $P_a,D_a$ with probabilities $1/8$ each, leaving it out otherwise. Make independent choices across $a$.
+
+\subhead{Balanced indices}For every $Z$ of size at least $\rho n/4$, all but at most a constant $C_\rho$ indices have at least $|Z|/16$ elements of $Z$ in each set. Indeed an index fails with probability at most $2\exp(-|Z|/64)$ by the binomial tail. Take a union bound over $2^n$ targets and at most $j^{C_\rho}$ choices of failed indices, with $C_\rho$ sufficiently large. We can take $C_{1/3}=10^4$. Require also $|P_a|,|D_a|\ge n/16$ for every $a$.
+
+Call a time heavy when it receives at least $t/(10^5\log j)$ active labels. Apply the preceding guarantee to the union of heavy arrivals if their mass is at least $t/4$, and to its complement in $T$ otherwise. Call the exceptional indices for this test bad.
+
+\subhead{Heavy case}At every good index some time has at least $h_*=\delta n/(10^7\log j)$ active arrivals in $P_a$, since there are at most $10^5\log j$ heavy times. Let
+\[
+  w=\ceil{10^5\log j/L},\qquad V=\ceil{3n(2n/h_*)^w}.
+\]
+Sample $V$ independent uniform $w$-subsets of $P_a$ per time. For a fixed target of size at least $h_*$, one draw lies in it with probability at least $(h_*/(2n))^w$, since $w\le h_*/2$. At least one of the $V$ draws lies in it with probability at least $1-e^{-3n}$. This suffices for all indices, times and targets. Record the time and index of a contained sample, called a witness.
+
+We have $V\le j^2$ eventually since $w\log(2n/h_*)=(0.01+o(1))\log j$. For fixed $a$ require any $R_0$ or fewer distinct witness indices across all times to have distinct representatives. A Hall violation on $l$ indices puts all those sets in an $l$-set. Its total probability is at most
+\[
+ \sum_{l=1}^{R_0}\binom{j^3}l\binom nl(l/|P_a|)^{wl}=o(1/j),
+\]
+since $\log(l/|P_a|)\le-L/2+O(1)$. These properties can therefore hold simultaneously.
+
+\subhead{Dispersed case}At least $3t/64$ nonheavy labels lie in $D_a$. Record the first $m_0=\ceil{20\log j}$ occupied times in $D_a$ with the least active label there at each time. There are enough distinct times by the nonheavy bound.
+
+\subhead{Lists}There are at most $\exp(100(\log j)^2)$ possible records per index in total. For a list of size at most $R_0$, keep just records realizable on the known domain. Guess heavy representatives in $P_a$ and use Lemma 3 in $D_a$, since $m_0>2+2\log_2 R_0$.
+
+\nxt
+\section{7\quad Two giant arrivals}
+
+\thm{Lemma 6}Suppose $X,Y$ have all but at most $\varepsilon N$ labels of their respective alphabets at times $a,b$, with $\varepsilon=10^{-12}$ and $N/j\to\infty$. The two alphabets may have different sizes. For each candidate $a$, player $X$ may guess in a specified reserve $Q_a^Y$ of the other alphabet. Similarly $Y$ may guess in $Q_b^X$. If each reserve has at least $N$ labels, the players can force a hit. They need only their own times and exception sets, and the public candidate sets and reserves.
+
+\subhead{Construction}Put $\alpha=10^{-8}$ and take $w_l=1000\cdot2^l$ for $0\le l\le q$, stopping at the largest $q$ with $w_q\le\alpha N/2$. For each $(a,b,l)$ prepare sets
+\[
+ W^Y_{a,b,l}\subset Q_a^Y,\quad W^X_{a,b,l}\subset Q_b^X,\qquad
+ |W^Y_{a,b,l}|=|W^X_{a,b,l}|=2w_l .
+\]
+We require that in either array, any subfamily on a single row or column of total weight $z\le\alpha N$ has union of size at least $3z/2$.
+
+Choose independent uniform subsets. Among $2z$ sequential exposures, each has conditional probability at most $2z/(N-2z)\le 3z/N$ of repeating an earlier label. A violation needs at least $z/2$ repetitions. Put $p=z/1000$. On a line the weight at each position specifies the levels there via binary expansion, so the failure bound for positive weight $z$ is
+\[
+ \binom{j+p-1}p 2^{2z}(3z/N)^{z/2}\le [8(z/N)^{0.499}]^z,
+\]
+using $1000j\le N$ eventually. Up to $\sqrt N$ sum from $z=1000$ with bracket at most $8N^{-0.2495}$. Above $\sqrt N$ the bracket is below $1/2$. This suffices for all $4j$ lines.
+
+\subhead{Requests}In row $a$ of $W^X$, call a set bad if at least its weight lies outside $X$'s giant arrival. Bad sets have total weight at most $2\varepsilon N$. Indeed any subfamily of weight $z\le\alpha N$ has at least $3z/2$ distinct labels and at most $z$ in the arrival. If the total exceeds $\alpha N$, stop at the first partial sum reaching $\alpha N/2$ for a contradiction. No last-level set can be bad.
+
+Player $X$ requests every level-zero set of row $a$ in $W^Y$, and also the next level at every position bad in row $a$ of $W^X$. The cost is at most $1000j+4\varepsilon N\le\alpha N$. Expansion and Hall give each request its weight in disjoint representatives. Guess them at the indicated column times. Player $Y$ does the same on column $b$ with the arrays interchanged.
+
+At $(a,b)$, both players request level zero. If all those guesses miss, the two sets each have at least their weight in exceptions. Both are therefore bad. This forces both players to request the next level. Iteration would give a bad set at the last level, a contradiction. A player may learn the public data during play if all their target times are later.\proofend
+
+\nxt
+\section{8\quad An exceptional player}
+
+Suppose $Y$ has at least $n-H$ labels of $R_Y$ at time $a$. We give the unconditional schedule of $X$ on $E\subset R_Y$ and the reply of $Y$ in $S_X$. These instructions apply even if $X$ is also exceptional. Player $X$ uses only their own input to choose the schedule.
+
+\subhead{Separate reserves}For each possible $a$ partition $S_X$ independently. Give each label probability $1/8$ of entering each of six parts, leaving it unused with probability $1/4$. The parts are
+\[
+  Q_a,\quad Q'_a,\quad
+  \underbrace{\text{two primary systems}}_{\text{Section 5}},\quad
+  \underbrace{P_a,\ D_a}_{\text{Section 6}} .
+\]
+Require the properties of Sections 5 and 6. Also require $|Q_a|\ge n/16$ for every $a$, and for every $T\subset S_X$ of size $t\ge\delta n$ require $|T\cap Q'_a|\ge t/16$ except for at most $C_\delta$ indices $a$. The concentration argument of Section 6 permits this, increasing $C_\delta$ if necessary. Only the marginal properties of the six parts are used.
+
+\subhead{Early rule}Player $Y$ guesses from time one in $Q_a$ by Lemma 6, using $N=\fl{n/16}$ and all candidate times. Player $X$ uses the other half of this rule when $X$ has a jump at $b$, guessing in the fixed first half $E$ of $R_Y$. The exception sizes $H$ and $2\delta n$ are both at most $\varepsilon N$ eventually. Thus all jump words of $X$ are covered.
+
+\subhead{Normal word with a giant suffix arrival}When $X$ is normal, $Y$ learns $\tau$, the suffix domain $T$ of size $t$ and the reserve $E$ after the guesses at $\tau$. The following strategies on $S_X$ start then, on parts disjoint from $Q_a$. All may operate in parallel. Player $X$ knows this prefix at time one and selects the matching rule on $E$.
+
+Suppose some $b>\tau$ contains at least $(1-\delta)t$ labels of $T$. Use Lemma 6 on $R_Y,T$ with $N=\fl{t/16}$, since $H,\delta t\le\varepsilon N$ eventually. Allow all $b>\tau$ and the $a$ with $|T\cap Q'_a|\ge t/16$. Player $Y$ guesses in $T\cap Q'_a$ if $a$ qualifies. Player $X$ guesses from time one in the first half of $E$. Each excluded $a$ gets $H+1$ unused labels of the second half of $E$ guessed at that time. The total additional cost is $o(n)$. This wins in the stated case.
+
+Player $Y$ runs the late rule without knowing whether a giant suffix arrival exists. The rest of the suffix is handled by the four record systems on the next page.
+
+\subhead{Why the timing works}A fixed prefix determines the whole late game, including the list of eligible $a$. The player knowing that prefix from the start may have to guess a very early $a$. The player learning it after $\tau$ only ever guesses $b>\tau$ in this game. The two schedules therefore use exactly the same data at their respective decision times.
+
+\nxt
+\section{8\quad An exceptional player, continued}
+
+\subhead{The other normal words}If no such $b$ exists, deleting any single time leaves at least $\delta t\ge H$ active labels in $T$ eventually. For each candidate $a$, player $X$ takes a primary record of the suffix on $T$ if possible. Among the at most $U$ indices without one, take a secondary record when possible. At most $C_\delta$ indices still lack a record.
+
+Divide $E$ into three almost equal parts of size at least $n/100$. Use the first two for primary and secondary tables, respectively. For each $a$ and each record of the relevant kind choose an independent uniform $q$-set from the table's part. Set
+\[
+ b_P=\ceil{10^7 L},\qquad b_D=\ceil{10^7(\log j)^2/L},\qquad
+ q=\ceil{b(\log j)^5},
+\]
+where $b$ is $b_P$ or $b_D$ respectively. Each table allows at most $\exp(100(\log j)^2)$ records per index. For primary records use $W^m+j^2$ from Section 5. For secondary records use Section 6. Lemma 5 applies with $l_*=j$ and $U$, respectively, since $b_Pj\le n/10^4$ and $b_DU=o(n)$.
+
+\subhead{What a miss reveals}For fixed $a$ and $Z\subset R_Y$ with $|Z|\le H$, call a record defective if at least $b$ of its $q$ labels lie in $Z$. Independently over distinct records, the probability of this is at most
+\[
+  \binom qb (100H/n)^b\le \exp(-bL/2).
+\]
+Here $\log(eq/b)\le 6\log\log j$ eventually. For primary records the bound is at most $\exp(-10^7L)$, so Section 5 gives winnable lists for all $a,Z$ by a union bound. For secondary records it is at most $\exp(-10^6(\log j)^2)$. The probability that some $a,Z$ give at least $R_0$ defective secondary records is at most
+\[
+ j\exp\!\left(O(HL)+100R_0(\log j)^2-10^6R_0(\log j)^2\right)=o(1).
+\]
+Indeed there are at most $\exp(O(HL))$ possible $Z$, and $HL=o(R_0)$. Both conclusions and the Hall properties can be imposed together. We may choose separate tables for every observed prefix, since there is no constraint across different prefixes.
+
+\subhead{Play}Player $X$ allocates $b$ disjoint representatives per recorded index in the appropriate table. Each remaining index gets $H+1$ disjoint labels in the third part. All are guessed at their indicated times. Player $Y$ knows $a$ and the actual exception set $Z$ outside time $a$ in $R_Y$. After $\tau$, play both primary and both secondary predictors on the defective lists for $a,Z$, retaining only records realizable on the known domain. The number of unrecorded indices is bounded by the fixed constant $C_\delta$, so the extra cost $C_\delta(H+1)$ is $o(n)$. All active labels remain in the future. If $X$ misses, the true record is defective, and $Y$ hits it.
+
+\nxt
+\section{9\quad Normal signals and masks}
+
+Consider two regular players. They need to guess in several disjoint parts of the opposite $S$. A fixed partition could miss the entire suffix. We prepare $K$ partitions, called masks. A tournament coordinates their choices without any communication.
+
+\subhead{Balanced masks}Partition $S$ into $B=\ceil{F^4}$ almost equal blocks. For every $r\in[K]$ divide whole blocks into four parts $C_r,J_r,I_r,O_r$. We can arrange that $|C_r|\ge n/8$ for all $r$, and that any probability distribution on blocks with maximum atom at most $1/\ceil F$ gives mass at least $1/16$ to each of $J_r,I_r,O_r$ with at most $\ceil{4\cdot10^4 L}$ exceptional indices.
+
+To prove this choose the part of each block independently and uniformly at each index, independently across indices. The size of $C_r$ follows by concentration, since $B\gg\log K$. For a fixed subset of $s=\ceil F$ blocks, its uniform distribution gives mass at least $1/8$ to each of $J_r,I_r,O_r$ except with probability at most $3e^{-s/100}$. With $h=\ceil{10^4L}$ the union bound is
+\[
+  B^s\binom Kh(3e^{-s/100})^h=o(1).
+\]
+Indeed $s\log B=(4+o(1))sL$ and $h\log K=O(L^2)$. Every distribution with atoms at most $1/s$ is a convex combination of the uniform distributions just tested. This follows by varying any two coordinates strictly inside $[0,1/s]$ in opposite directions until one hits an endpoint. If an index gives mass below $1/16$ to one tested part, at least half the combination weight must fail there. Summing over indices gives the asserted bound.
+
+\subhead{Tournament}Put $R_*=\ceil{10^5L}$. Fix a tournament on $[K]$ in which every subset of size at most $R_*$ has a common out-neighbour. A uniform random tournament works. For a fixed subset of size $l$ the failure probability is at most $\exp(-(K-l)2^{-l})$. Sum this over all subsets of size at most $R_*$.
+
+\subhead{The signal}We next encode the prefix through a normal $\tau$. The player who owns the word can compute this signal before play. The player reading that word can compute it immediately after $\tau$. Put $M=\ceil{F^7}$. There will be two possible forms of the signal, according as some prefix time receives at least $n/F^2$ labels of $S$ or all receive fewer.
+
+For the first form we choose an indexed witness of $M$ labels in a single large arrival. For the second form we record selected labels at a sequence of distinct times. In both cases the logarithm of the number of possible signals is $O(M\log j)\le F^9$ eventually. The details below explain how to predict listed signals before knowing which was chosen.
+
+\nxt
+\section{9\quad Normal signals, continued}
+
+\subhead{Large arrival}Choose a prefix arrival $A$ of size at least $n/F^2$ and include its time in the signal. At each time sample $V=\ceil{n e^{4LM}}$ independent uniform $M$-subsets of $S$. We require a witness contained in $A$ with at least $M/32$ labels in each $J_r$ satisfying $|A\cap J_r|\ge |A|/16$. For each sample the chance of containment is at least $e^{-3LM}$. Conditional on containment the chance of failing any required intersection is at most $K e^{-cM}$ by the hypergeometric tail. A union bound over $j2^n$ targets gives the claimed coverage. Choose the first qualifying witness and record its index.
+
+For every $r$ require any list of up to $U$ distinct witnesses meeting $J_r$ in at least $M/32$ labels to admit distinct representatives in $J_r$. For size $l$ a Hall failure puts all their intersections in some $l$-set. The failure probability is at most
+\[
+  \binom{jV}l\binom nl \big[2^M(l/n)^{M/32}\big]^l.
+\]
+For $l\le U$ its log is at most $-100LMl$ eventually, since $\log(n/U)\ge 10000L$ and $\log(jV)=(4+o(1))LM$. Sum over $l$ and $K$ masks. The two requirements can hold together.
+
+\subhead{Dispersed arrivals}In the absence of such a large arrival, scan the prefix in time order, using a fixed order within each time. Take labels greedily until $M$ have been selected, taking at most $\ceil{16M/(\delta B)}$ in any block and at most $\ceil{M/F^{3/2}}$ at any one time. If this fails, saturated blocks account for at most $(\delta B/16)(2n/B)\le\delta n/8$ arrivals, and saturated times for at most $F^{3/2}n/F^2=o(n)$. With $M=o(n)$ these cannot account for the entire prefix. Record each occupied selected time together with its set of selected labels. This can be read online up to the threshold, abandoning this reading on a large arrival.
+
+\subhead{Adverse indices}An index $r$ is adverse to a normal word if any applicable condition below holds.
+\[
+ \begin{array}{ll}
+  \text{Suffix} & |T\cap O_r|< |T|/16,\\
+  \text{Large arrival} & \text{the witness has fewer than }M/32\text{ labels in }J_r,\\
+  \text{Dispersed arrivals} & \text{fewer than }M/16\text{ selected labels lie in } I_r .
+ \end{array}
+\]
+There are at most $R_*$ adverse indices. The block distributions of $T$, $A$ and the dispersed selection have maximum atoms at most $2/(\delta B)$, $2F^2/B$ and $16/(\delta B)+1/M$ respectively. Each meets the mask condition. Apply it to $T$ and to the one relevant prefix distribution, using also the large-arrival witness property.
+
+\nxt
+\section{10\quad The normal table}
+
+\subhead{Choosing a mask}Each regular player chooses a mask on the other player's $S$ before play. With a normal word take a common out-neighbour of the indices adverse to one's own word. With a jump at $b$ take $g(b)$. If both words are normal then at least one chosen index is not adverse to the opposite word. Mutual adversity would force both directions of the same tournament edge, or a loop. Use the same tournament on both sides.
+
+\subhead{A prescribed list}Given at most $U$ signals and a chosen mask $r$, guess representatives in $J_r$ of listed large-arrival witnesses with at least $M/32$ labels there. For each listed dispersed signal with at least $M/16$ selected labels in $I_r$, keep only its events meeting $I_r$ and take the least such selected label at each. At least
+\[
+  (M/16)/\ceil{M/F^{3/2}}>2+2\log_2 U
+\]
+events remain eventually. Lemma 3 applies to the filtered readings. These two rules use only the listed signals and the $J_r,I_r$ tests. No knowledge of $T$ or $O_r\cap T$ is required. Any actual listed normal signal passing its prefix test is hit by time $\tau$.
+
+\subhead{Pairing guesses}For each possible normal signal of $X$, use Section 5 with that signal as index on $R_Y$. The complement of its two systems specifies $E$, even for exceptional $X$. All labels of $R_Y$ are active. Since $Y$ is regular, its assignment has at most $U$ bad indices. Player $Y$ knows this list of bad signals and guesses them in $S_X$ from time one as above.
+
+After a normal $\tau$ of $X$, player $Y$ knows the signal. If the index is good, $Y$ knows the primary record $h$ of their own $R_Y$ for that index. In $T\cap O_r$ play the guesses $f(h)$ described below. Skip times at most $\tau$, since these labels arrive strictly later.
+
+\subhead{Surviving records}Choose an independent uniform word $f(h)\in[j]^{S_X}$ for each distinct primary record, including its type. Fix $X$'s normal word. A record survives if for some mask $r$ with $|T\cap O_r|\ge |T|/16$, the word misses on $T\cap O_r$. These events are independent across records, each with probability at most
+\[
+  K\exp(-\delta n/(16j))\le \exp(-10^7L).
+\]
+Section 5 and a union bound over $j^{2n}$ words give tables with both survivor lists winnable for every $X$. The regular normal player $X$ plays both predictors on $R_Y\setminus E$ for their own signal from time one. Thus if $Y$'s mask is not adverse to $X$, a bad signal is hit directly, and on a good signal any miss by $Y$ leaves the actual record for $X$ to hit.
+
+\subhead{Timing check}The survivor test uses the whole word of $X$ and the union over masks. Thus $X$ can compute the list before play without knowing the mask chosen by $Y$. Conversely $Y$ needs the actual signal to choose a record, and uses it only on labels known to remain after $\tau$. Survival is tested once per distinct symbol record even when many assignments realize it.
+
+\nxt
+\section{11\quad Jump words}
+
+Suppose $X$ is regular and normal, and $Y$ is regular with a jump at $b$. It remains to handle $g(b)$ adverse to $X$. The player $X$ knows a list $I$ consisting of all times in adverse blocks, so
+\[
+ |I|\le R_*\ceil{j/K}\le jF^{-5\cdot10^7}.
+\]
+Player $X$ guesses times in $I$ on $C_r\subset S_Y$ for the mask $r$ chosen by $X$. The jump player $Y$ uses the second half $D$ of $R_X$, disjoint from the fixed first half $E$ reserved in Section 8. Player $Y$ need never learn $I$.
+
+\subhead{Backup records}Apply Section 6 to $R_X$ with just $D$ active and $\rho=1/3$. For each possible $b$, take the secondary record $h_b$ if possible, declaring at most $10^4$ times bad. These systems may be prepared separately from the primary systems in Section 10, since a jump player never plays those primary predictors.
+
+Put $s=\ceil{F^{10^7}}$. For each reserve index $r$, time $b$ and possible record take an independent uniform $4s$-set of $C_r$. Lemma 5 permits $s$ disjoint representatives per time for every list of at most $jF^{-5\cdot10^7}$ distinct times with one record per time. Indeed $s|I|=o(n)$ and $\log K=o(s)$, so we may sum the failure bound over the $K$ choices of $r$.
+
+\subhead{Defective records}Fix $b$ and $Z\subset S_Y$ with $|Z|\le 2\delta n$. A record is defective if for some $r$ at least $s$ of its $4s$ labels lie in $Z$. Since $|C_r|\ge n/8$, the probability is at most $K\,2^{4s}(16\delta)^s\le e^{-s}$, independently over distinct records. Some $b,Z$ have at least $R_0$ defective records with probability at most
+\[
+  j\,2^n\exp\!\left(100R_0(\log j)^2-sR_0\right)=o(1).
+\]
+Here $sR_0/n\to\infty$. Impose this list bound together with the allocation property.
+
+\subhead{Play}For each good time in $I$, player $X$ allocates $s$ distinct representatives in the chosen reserve using the relevant record. Each bad time in $I$ gets $\fl{2\delta n}+1$ disjoint unused labels, which fit as $10^4(2\delta n+1)<n/16$ eventually. Guess these labels at their respective times. Player $Y$ knows $b$ and the exception set $Z$ outside the jump, hence the defective list before time one. Play the Section 6 predictors on $D$. Since $b\in I$, a bad time would be hit directly. Otherwise a miss forces the actual record to be defective, and $Y$ hits it.
+
+\subhead{Two jumps}For regular players with jumps at $a,b$, use Lemma 6 with $N=\fl{n/8}$ and reserves $C_{g(a)}\subset S_Y$, $C_{g(b)}\subset S_X$. Each exception set has size at most $2\delta n\le\varepsilon N$ eventually.
+
+\nxt
+\section{12\quad The strategy and its verification}
+
+\subhead{All pairs}An exceptional player on either side suffices for Section 8. With two regular normal words the tournament guarantees at least one successful direction in Section 10. For a regular normal word against a regular jump use Section 10 if the jump's block is favourable, and Section 11 otherwise. The last paragraph of Section 11 covers two regular jumps.
+
+\subhead{No repeated labels}On the guessed $R$, Section 8 uses $E$ alone. The complementary part is used for either primary or secondary predictions according to the player's own input. On the guessed $S$, exceptional players use only the six disjoint parts in Section 8. Regular players schedule signal guesses in $J_r,I_r$, the later table in $O_r$, and one of the two Section 11 rules in $C_r$. All schedules depend only on the player's own assignment, public data and past arrivals. These observations complete Theorem 2.\proofend
+
+\subhead{Formal scope}The \release{} contains the two articles, TeX sources, Lean files and checks. Five modules address this note. A separate proof of \href{\repo/blob/v1.1.0/lean/Family.lean}{finite Lemma 6 of Note I} follows up on the \href{https://erdosproblemaday.com/submission/hcsgzd}{review of that note}.
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \formal{Short}{Short.lean} constructs compatible hits for a short list of readable events. \formal{Compact}{Compact.lean} gives the tree count with canonically ordered siblings and the finite survivor argument.
+\item \formal{Allocation}{Allocation.allocate} proves the weighted form of Hall. \formal{Giant}{Giant.line} and \formal{Giant}{Giant.win} handle a pair of giant arrivals given the expansion and budget hypotheses.
+\item \formal{Iterated}{Iterated.triangle\_lower} proves the new asymptotic transfer assuming that winning games exist for all large $j$ with $d\le Cj\log\log j$. It uses the finite colouring construction of \formal{Ramsey}{Ramsey.lean}.
+\end{itemize}
+
+The probabilistic estimates, construction of the inputs to these lemmas and combination into Theorem 2 are written arguments. The Lean transfer is conditional. The finite tests in \href{\repo/blob/v1.1.0/review/iterated.py}{the review script} exercise selected cases, including simultaneous misses with the escalation rule disabled. The \href{\repo/tree/v1.1.0/review}{review guide} describes how to run them.
+
+\subhead{Context and credit}The triangle bound in \href{\dav/triangle.md}{Davis's work} gives the comparison for odd cycles of length at least seven with the \href{\ax}{known cycle upper bound}. Even our improved lower bound leaves a gap to the \href{\dav/five.md}{five-cycle upper bound}. The question for $C_5$ remains open here.
+
+Juan Soriano initiated and directs this project. OpenAI Codex (GPT-6) developed and wrote the mathematics, formalizations, tests and text. Separate Codex work contributed to the construction and internal review. No external review of this second note or claim to priority is implied.
+
+\end{document}
